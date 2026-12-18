@@ -115,7 +115,16 @@ export default {
         }
 
         // ----- 公开首页：服务端脱敏注入，无需 API 调用 -----
+        // ----- 首页：未登录跳转登录页，不公开域名列表 -----
+
         if (pathname === '/') {
+            if (config.password) {
+                const authResponse = await authenticate(request, env);
+                if (authResponse) return authResponse;
+            }
+            return new Response(null, { status: 302, headers: { Location: '/admin' } });
+        }
+        if (false) {
             const maskedDomains = await getMaskedDomains(env);
             return new Response(HTML_TEMPLATE(
                 config.siteName, config.siteIcon, config.bgimgURL,
